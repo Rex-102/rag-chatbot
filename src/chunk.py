@@ -1,4 +1,6 @@
 from load import cleanup
+
+
 def chunking():
     docs = cleanup()
     chunks = []
@@ -8,11 +10,13 @@ def chunking():
     for doc in docs:
         text = doc["text"]
         source = doc["source"]
-        for start in range(0,len(text),chunk_size-overlap):
+        for start in range(0, len(text), chunk_size-overlap):
             chunk = text[start:start+chunk_size]
-            chunks.append({"source":source,"chunk_id":chunk_id,"text":chunk})
+            chunks.append(
+                {"source": source, "chunk_id": chunk_id, "text": chunk})
             chunk_id += 1
     return chunks
+
 
 if __name__ == "__main__":
     chunks = chunking()
