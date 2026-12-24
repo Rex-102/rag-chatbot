@@ -8,17 +8,23 @@ def ragbot(question):
     for i, search in enumerate(searched, start=1):
         precontext.append(f"[{i}] ({search["source"]}) {search["text"]}")
     context = "\n\n".join(precontext)
-    prompt = f"Instructions : Answer using only the context below. Cite sources like [1] and if the context does not contain any answer reply with 'No Documents found'. \n Context : {context} \n Question : {question}"
-    response = chat(model="llama3.2:3b", messages=[{"role": "user",
-                                                    "content": prompt, },
-                                                   ])
+    prompt = f"Instructions : Answer only in 3 sentences using only the context below and cite sources like [1] and never use knowledge from outside the context, if the context doesn't answer the question, reply with exactly: Not found in the documents but if they do use the context below strictly and do not reproduce tables or numbers unless they appear in a sentence \n Context : {context} \n Question : {question}"
+    response = chat(model="llama3.2:3b",
+                    messages=[{"role": "user", "content": prompt, }],
+                    options={"temperature": 0})
     result = response['message']['content']
-    return result, set(search["source"] for search in searched)
+    source = set(search["source"] for search in searched)
+    result = result.strip()
+    if result.startswith("Not found in the documents"):
+        source = set()
+    return result, source
 
 
 if __name__ == "__main__":
     questions = ["What rank does LoRA use?", "How does BERT pretrain?",
-                 "What is FAISS index?", "Who won the 2018 World Cup?"]
+                 "What is FAISS index?", "Who won the 2018 World Cup?",
+                 "What is the capital of italy", "What is the molecular mass of hydrogen",
+                 "What is a SMBH and how is it formed?", "Who was the president of USA during WW2"]
     for question in questions:
         result, source = ragbot(question)
         print(result, source)
