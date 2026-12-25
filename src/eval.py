@@ -1,4 +1,5 @@
 from rag import ragbot
+from search import searching
 
 questions = [
     {"question": "What rank does LoRA use?",
@@ -32,17 +33,44 @@ questions = [
         "expected": None, "kind": "off-topic"},
 ]
 
-passes = 0
-fails = 0
+answerable_passes = 0
+answerable_fails = 0
+off_topic_passes = 0
+off_topic_fails = 0
+top_1 = 0
+top_1_fails = 0
 refusal = "Not found in the documents"
 
 for item in questions:
     result, sources = ragbot(item["question"])
     result = result.strip()
     if item["kind"] == "off-topic" and result.startswith(refusal):
-        passes += 1
-    elif item["kind"] == "answerable" and not result.startswith(refusal) and item["expected"] in sources:
-        passes += 1
+        print(f"{item["question"]} passed")
+        off_topic_passes += 1
+    elif item["kind"] == "answerable":
+        results = searching(item["question"], k=5)
+        source = [s for s in [r["source"] for r in results]]
+        if item["expected"] == source[0]:
+            top_1 += 1
+            print(f"{item["question"]}'s source matches top result")
+        else:
+            top_1_fails += 1
+            print(f"{item["question"]}'s source does not match top result")
+        if not result.startswith(refusal):
+            if item["expected"] in source:
+                print(f"{item["question"]} passed as source match")
+                answerable_passes += 1
+            else:
+                print(f"{item["question"]} failed due to source criteria")
+                answerable_fails += 1
+        elif result.startswith(refusal):
+            print(
+                f"{item["question"]} failed due to answerable kind but refused by model")
+            answerable_fails += 1
     else:
-        fails += 1
-print(f"Passes : {passes}, Fails : {fails} of total : {passes+fails}")
+        print(f"{item["question"]} failed due to off-topic answered")
+        off_topic_fails += 1
+total_answerable = answerable_fails + answerable_passes
+total_off_topic = off_topic_fails + off_topic_passes
+total_top_1 = top_1_fails + top_1
+print(f"Answerable passes : {answerable_passes}/{total_answerable}, answerable Fails : {answerable_fails}/{total_answerable} of total answerable: {total_answerable}\n Top source match is {top_1} and fails is {top_1_fails} \nOff topic passes : {off_topic_passes}, off topic fails : {off_topic_fails} of total off topic : {total_off_topic}")
