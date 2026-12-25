@@ -8,7 +8,7 @@ def ragbot(question):
     for i, search in enumerate(searched, start=1):
         precontext.append(f"[{i}] ({search["source"]}) {search["text"]}")
     context = "\n\n".join(precontext)
-    prompt = f"Instructions : 1. Answer only in 3 sentences using only the context below. 2.Cite sources like [1] 3.Never use knowledge from outside the context, if the context doesn't answer the question, reply with exactly: Not found in the documents 4.If they do use the context below strictly and do not reproduce tables or numbers unless they appear in a sentence. \n Context : {context} \n Question : {question}"
+    prompt = f"Instructions (STRICTLY FOLLOW THESE): 1. Answer only in 3 sentences using only the context below. 2.Cite sources like [1] 3.Never NEVER use knowledge from outside the context, if the context doesn't answer the question, reply with exactly: Not found in the documents 4.Use the context below strictly and do not reproduce tables or numbers unless they appear in a sentence. \n Context : {context} \n Question : {question}"
     response = chat(model="llama3.2:3b",
                     messages=[{"role": "user", "content": prompt, }],
                     options={"temperature": 0})
@@ -16,7 +16,7 @@ def ragbot(question):
     source = set(search["source"] for search in searched)
     result = result.strip()
     if result.startswith("Not found in the documents"):
-        source = set()
+        source = set("")
     return result, source
 
 

@@ -1,6 +1,7 @@
 from pypdf import PdfReader
 import pathlib
 import re
+import unicodedata
 
 
 def cleanup():
@@ -15,6 +16,7 @@ def cleanup():
             content.append(page)
         text = "\n".join(content)
         text = re.sub(r"\s+", " ", text).strip()
+        text = unicodedata.normalize("NFKC", text)
         item.append({"source": file.name, "text": text})
     return item
 
